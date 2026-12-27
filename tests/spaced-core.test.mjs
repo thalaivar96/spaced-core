@@ -25,6 +25,7 @@ import {
 } from '../js/format.js';
 import { SPACED_STATUS, getStatusMeta } from '../js/status.js';
 import { formatHashForRoute, parseHashRoute } from '../js/router.js';
+import { formatShortUsername } from '../js/shell.js';
 import { composeFirestoreRules } from '../rules/compose-rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -44,13 +45,16 @@ test('PBKDF2-HMAC-SHA256 hashing and constant-time comparison match SPACED spec'
   assert.equal(timingSafeEqualHex(hashA, 'abcd'), false);
 });
 
-test('username, password, and India date/time formatting enforce SPACED rules', () => {
+test('username, password, short header chip, and India date/time formatting enforce SPACED rules', () => {
   assert.equal(normalizeUsername('  User_One-2 '), 'user_one-2');
   assert.equal(isValidUsername('ab'), false);
   assert.equal(isValidUsername('dot.name'), false);
   assert.equal(isValidUsername('user_one-2'), true);
   assert.equal(isValidPassword('12345'), false);
   assert.equal(isValidPassword('123456'), true);
+  assert.equal(formatShortUsername('thalaivar'), 'TH');
+  assert.equal(formatShortUsername('  spaced_01 '), 'SP');
+  assert.equal(formatShortUsername(''), 'ID');
 
   const sample = new Date(2026, 11, 25, 18, 14, 0);
   assert.equal(formatIndianDate(sample), '25/12/2026');
@@ -116,6 +120,23 @@ test('elemental status scale covers H through Ne and hash router resolves GitHub
   assert.equal(parseHashRoute('#/missing', ['home', 'about'], 'home'), 'home');
   assert.equal(formatHashForRoute('home', 'home'), '#/');
   assert.equal(formatHashForRoute('about', 'home'), '#/about');
+});
+
+test('theme tokens, floating dock styles, and filled icon exports align with updated theme', () => {
+  const tokensCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'tokens.css'), 'utf8');
+  const componentsCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'components.css'), 'utf8');
+  const shellCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'shell.css'), 'utf8');
+  const iconsJs = fs.readFileSync(path.join(PKG_ROOT, 'js', 'icons.js'), 'utf8');
+
+  assert.ok(tokensCss.includes('--radius-control: 8px;'));
+  assert.ok(tokensCss.includes('--radius-card: 12px;'));
+  assert.ok(componentsCss.includes('.fnav-dock'));
+  assert.ok(componentsCss.includes('var(--radius-card)'));
+  assert.ok(componentsCss.includes('var(--radius-control)'));
+  assert.ok(shellCss.includes('.mobile-bottom-nav'));
+  assert.ok(iconsJs.includes('iconHomeFilled'));
+  assert.ok(iconsJs.includes('iconSettingsFilled'));
+  assert.ok(iconsJs.includes('iconSearchFilled'));
 });
 
 test('Firestore rules composer preserves locked /accounts rules and injects app extensions cleanly', () => {
