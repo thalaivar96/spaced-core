@@ -122,21 +122,38 @@ test('elemental status scale covers H through Ne and hash router resolves GitHub
   assert.equal(formatHashForRoute('about', 'home'), '#/about');
 });
 
-test('theme tokens, floating dock styles, and filled icon exports align with updated theme', () => {
+test('theme tokens, sliding pill glass dock styles, enclosed internal scroll, and desktop hide rule align with v1.2.0', () => {
+  const baseCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'base.css'), 'utf8');
   const tokensCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'tokens.css'), 'utf8');
   const componentsCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'components.css'), 'utf8');
   const shellCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'shell.css'), 'utf8');
-  const iconsJs = fs.readFileSync(path.join(PKG_ROOT, 'js', 'icons.js'), 'utf8');
+  const shellJs = fs.readFileSync(path.join(PKG_ROOT, 'js', 'shell.js'), 'utf8');
 
+  assert.ok(baseCss.includes('overscroll-behavior-y: none;'));
+  assert.ok(baseCss.includes('overscroll-behavior: none;'));
+  assert.ok(baseCss.includes('html:has(.system-shell)'));
   assert.ok(tokensCss.includes('--radius-control: 8px;'));
   assert.ok(tokensCss.includes('--radius-card: 12px;'));
+  assert.ok(tokensCss.includes('--glass-bg:'));
+  assert.ok(tokensCss.includes('--glass-border:'));
   assert.ok(componentsCss.includes('.fnav-dock'));
-  assert.ok(componentsCss.includes('var(--radius-card)'));
-  assert.ok(componentsCss.includes('var(--radius-control)'));
-  assert.ok(shellCss.includes('.mobile-bottom-nav'));
-  assert.ok(iconsJs.includes('iconHomeFilled'));
-  assert.ok(iconsJs.includes('iconSettingsFilled'));
-  assert.ok(iconsJs.includes('iconSearchFilled'));
+  assert.ok(componentsCss.includes('.fnav-track'));
+  assert.ok(componentsCss.includes('.fnav-indicator'));
+  assert.ok(componentsCss.includes('border-radius: 999px;'));
+  assert.ok(componentsCss.includes('.fnav-dock::before'));
+  assert.ok(componentsCss.includes('-webkit-backdrop-filter: blur(22px);'));
+  assert.ok(componentsCss.includes('backdrop-filter: blur(22px);'));
+  assert.ok(componentsCss.includes('max-width: 392px;'));
+  assert.ok(!componentsCss.includes('fnavLabelIn'));
+  assert.ok(!componentsCss.includes('fnav-icon-filled'));
+  assert.ok(shellCss.includes('.fnav-dock.mobile-bottom-nav'));
+  assert.ok(shellCss.includes('margin-inline: auto;'));
+  assert.ok(shellCss.includes('overflow-y: auto;'));
+  assert.ok(shellCss.includes('overscroll-behavior: contain;'));
+  assert.ok(shellCss.includes('max-height: 100dvh;'));
+  assert.ok(shellJs.includes('setShape'));
+  assert.ok(shellJs.includes('setSurface'));
+  assert.ok(!shellJs.includes('fnav-icon-filled'));
 });
 
 test('Firestore rules composer preserves locked /accounts rules and injects app extensions cleanly', () => {
