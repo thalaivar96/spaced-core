@@ -122,9 +122,11 @@ export function createAppShell({
 }
 
 /**
- * Build the floating monochrome navigation dock.
- * Inactive items show outline icons; the active item expands to show a filled icon + ALL UPPERCASE label.
- * Returns { element, setActive } for zero-jump in-place state updates.
+ * Build the fixed equal-width icon-over-label floating navigation dock.
+ * Defaults to pill shape + translucent monochrome glass surface (zero gradients)
+ * with outline-only 1.5px icons and a smooth sliding active highlight.
+ * Keep the returned element mounted across route changes for smooth indicator motion.
+ * Returns { element, setActive, setShape, setSurface }.
  */
 export function createFloatingNavBar({
   items = [],
@@ -132,15 +134,35 @@ export function createFloatingNavBar({
   ariaLabel = 'Primary navigation',
   useCurrentPage = false,
   inline = false,
+  shape = 'pill',
+  surface = 'glass',
   onSelect = () => {},
 } = {}) {
   let currentActive = activeId;
+  let currentShape = shape;
+  let currentSurface = surface;
+
   const nav = el('nav', `fnav-dock${inline ? ' is-inline' : ''}`);
   nav.setAttribute('aria-label', ariaLabel);
 
+  const track = el('div', 'fnav-track');
+  track.style.setProperty('--fnav-count', String(items.length || 1));
+
+  const indicator = el('span', 'fnav-indicator');
+  indicator.setAttribute('aria-hidden', 'true');
+  track.appendChild(indicator);
+
   const buttons = new Map();
 
-  function syncButtons() {
+  function sync() {
+    const activeIdx = Math.max(
+      0,
+      items.findIndex((item) => item.id === currentActive)
+    );
+    track.style.setProperty('--fnav-index', String(activeIdx));
+    nav.classList.toggle('is-spaced', currentShape === 'spaced');
+    nav.classList.toggle('is-solid', currentSurface === 'solid');
+
     for (const [id, btn] of buttons.entries()) {
       const isActive = id === currentActive;
       btn.classList.toggle('is-active', isActive);
@@ -159,21 +181,12 @@ export function createFloatingNavBar({
   for (const item of items) {
     const btn = el('button', 'fnav-item');
     btn.type = 'button';
-    btn.setAttribute('aria-label', item.label);
 
-    const outlineBuilder = item.outlineIcon || item.icon;
-    const filledBuilder = item.filledIcon || item.outlineIcon || item.icon;
-
-    if (typeof outlineBuilder === 'function') {
-      const outlineWrap = el('span', 'fnav-icon fnav-icon-outline');
-      outlineWrap.appendChild(outlineBuilder());
-      btn.appendChild(outlineWrap);
-    }
-
-    if (typeof filledBuilder === 'function') {
-      const filledWrap = el('span', 'fnav-icon fnav-icon-filled');
-      filledWrap.appendChild(filledBuilder());
-      btn.appendChild(filledWrap);
+    const iconBuilder = item.icon || item.outlineIcon;
+    if (typeof iconBuilder === 'function') {
+      const iconWrap = el('span', 'fnav-icon');
+      iconWrap.appendChild(iconBuilder());
+      btn.appendChild(iconWrap);
     }
 
     btn.appendChild(el('span', 'fnav-label', item.label));
@@ -181,23 +194,34 @@ export function createFloatingNavBar({
     btn.addEventListener('click', () => {
       if (currentActive !== item.id) {
         currentActive = item.id;
-        syncButtons();
+        sync();
       }
       onSelect(item.id);
     });
 
     buttons.set(item.id, btn);
-    nav.appendChild(btn);
+    track.appendChild(btn);
   }
 
-  syncButtons();
+  nav.appendChild(track);
+  sync();
 
   return {
     element: nav,
     setActive(nextId) {
       if (currentActive === nextId) return;
       currentActive = nextId;
-      syncButtons();
+      sync();
+    },
+    setShape(nextShape) {
+      if (currentShape === nextShape) return;
+      currentShape = nextShape;
+      sync();
+    },
+    setSurface(nextSurface) {
+      if (currentSurface === nextSurface) return;
+      currentSurface = nextSurface;
+      sync();
     },
   };
 }
@@ -210,6 +234,8 @@ export function createBottomNav({
   activeId = '',
   ariaLabel = 'Primary navigation',
   useCurrentPage = true,
+  shape = 'pill',
+  surface = 'glass',
   onSelect = () => {},
 } = {}) {
   return createFloatingNavBar({
@@ -217,6 +243,8 @@ export function createBottomNav({
     activeId,
     ariaLabel,
     useCurrentPage,
+    shape,
+    surface,
     onSelect,
   }).element;
 }
