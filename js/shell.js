@@ -1,4 +1,4 @@
-// Vanilla DOM app shell, splash lifecycle, header mark, and bottom nav builders.
+// Vanilla DOM app shell, splash lifecycle, header mark, and floating bottom nav builders.
 
 import { iconBack } from './icons.js';
 import { getStatusMeta } from './status.js';
@@ -9,6 +9,11 @@ function el(tag, className, text) {
   if (className) node.className = className;
   if (text !== undefined && text !== null) node.textContent = text;
   return node;
+}
+
+export function formatShortUsername(username) {
+  const cleaned = String(username ?? '').trim();
+  return (cleaned.slice(0, 2) || 'ID').toUpperCase();
 }
 
 export function buildBrandMark(appName, brand = 'SPACED') {
@@ -117,26 +122,103 @@ export function createAppShell({
 }
 
 /**
- * Build the thumb-zone bottom navigation bar (max 1 active item with 2px underline).
+ * Build the floating monochrome navigation dock.
+ * Inactive items show outline icons; the active item expands to show a filled icon + ALL UPPERCASE label.
+ * Returns { element, setActive } for zero-jump in-place state updates.
  */
-export function createBottomNav({ items = [], activeId = '', onSelect = () => {} } = {}) {
-  const nav = el('nav', 'bottom-nav');
-  nav.setAttribute('aria-label', 'Primary navigation');
+export function createFloatingNavBar({
+  items = [],
+  activeId = '',
+  ariaLabel = 'Primary navigation',
+  useCurrentPage = false,
+  inline = false,
+  onSelect = () => {},
+} = {}) {
+  let currentActive = activeId;
+  const nav = el('nav', `fnav-dock${inline ? ' is-inline' : ''}`);
+  nav.setAttribute('aria-label', ariaLabel);
+
+  const buttons = new Map();
+
+  function syncButtons() {
+    for (const [id, btn] of buttons.entries()) {
+      const isActive = id === currentActive;
+      btn.classList.toggle('is-active', isActive);
+      if (useCurrentPage) {
+        if (isActive) {
+          btn.setAttribute('aria-current', 'page');
+        } else {
+          btn.removeAttribute('aria-current');
+        }
+      } else {
+        btn.setAttribute('aria-pressed', String(isActive));
+      }
+    }
+  }
 
   for (const item of items) {
-    const isActive = item.id === activeId;
-    const btn = el('button', `bottom-nav-item${isActive ? ' is-active' : ''}`);
+    const btn = el('button', 'fnav-item');
     btn.type = 'button';
-    if (isActive) btn.setAttribute('aria-current', 'page');
-    if (typeof item.icon === 'function') {
-      btn.appendChild(item.icon());
+    btn.setAttribute('aria-label', item.label);
+
+    const outlineBuilder = item.outlineIcon || item.icon;
+    const filledBuilder = item.filledIcon || item.outlineIcon || item.icon;
+
+    if (typeof outlineBuilder === 'function') {
+      const outlineWrap = el('span', 'fnav-icon fnav-icon-outline');
+      outlineWrap.appendChild(outlineBuilder());
+      btn.appendChild(outlineWrap);
     }
-    btn.appendChild(el('span', '', item.label));
-    btn.addEventListener('click', () => onSelect(item.id));
+
+    if (typeof filledBuilder === 'function') {
+      const filledWrap = el('span', 'fnav-icon fnav-icon-filled');
+      filledWrap.appendChild(filledBuilder());
+      btn.appendChild(filledWrap);
+    }
+
+    btn.appendChild(el('span', 'fnav-label', item.label));
+
+    btn.addEventListener('click', () => {
+      if (currentActive !== item.id) {
+        currentActive = item.id;
+        syncButtons();
+      }
+      onSelect(item.id);
+    });
+
+    buttons.set(item.id, btn);
     nav.appendChild(btn);
   }
 
-  return nav;
+  syncButtons();
+
+  return {
+    element: nav,
+    setActive(nextId) {
+      if (currentActive === nextId) return;
+      currentActive = nextId;
+      syncButtons();
+    },
+  };
+}
+
+/**
+ * Convenience wrapper returning the floating bottom nav <nav> element directly.
+ */
+export function createBottomNav({
+  items = [],
+  activeId = '',
+  ariaLabel = 'Primary navigation',
+  useCurrentPage = true,
+  onSelect = () => {},
+} = {}) {
+  return createFloatingNavBar({
+    items,
+    activeId,
+    ariaLabel,
+    useCurrentPage,
+    onSelect,
+  }).element;
 }
 
 /**
