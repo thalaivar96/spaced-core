@@ -3,6 +3,8 @@
 
 :root,
 html[data-theme='dark'] {
+  --radius-control: 8px;
+  --radius-card: 12px;
   --bg-base: #0e0e0e;
   --bg-surface: #161616;
   --bg-input: #111111;
