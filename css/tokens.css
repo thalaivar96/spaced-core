@@ -28,6 +28,10 @@ html[data-theme='dark'] {
   --semantic-ok: #7e9e84;
   --toast-bg: #1e1e1e;
   --toast-fg: #eaeaea;
+  --glass-bg: rgba(22, 22, 22, 0.56);
+  --glass-border: rgba(234, 234, 234, 0.22);
+  --glass-active-bg: rgba(234, 234, 234, 0.12);
+  --glass-active-border: rgba(234, 234, 234, 0.24);
 }
 
 html[data-theme='light'] {
@@ -54,4 +58,8 @@ html[data-theme='light'] {
   --semantic-ok: #3f6b48;
   --toast-bg: #141414;
   --toast-fg: #f4f4f4;
+  --glass-bg: rgba(255, 255, 255, 0.58);
+  --glass-border: rgba(20, 20, 20, 0.18);
+  --glass-active-bg: rgba(20, 20, 20, 0.08);
+  --glass-active-border: rgba(20, 20, 20, 0.18);
 }
