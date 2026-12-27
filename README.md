@@ -1,6 +1,6 @@
 # @spaced/core
 
-Standardized pure monochrome design system, vanilla DOM framework (app shell, hash router, PWA helpers, toasts, icons, status badges), Cloud Firestore REST API v1 PBKDF2 authentication, and composable Firestore security rules shared across **SPACED** apps.
+Standardized pure monochrome design system, vanilla DOM framework (viewport-locked app shell, enclosed internal scroll, sliding pill glass floating dock, hash router, PWA helpers, toasts, icons, status badges), Cloud Firestore REST API v1 PBKDF2 authentication, and composable Firestore security rules shared across **SPACED** apps.
 
 Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
@@ -8,8 +8,8 @@ Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
 ## Package Contents
 
-- `css/` — Monochrome tokens (`dark` default + `light` toggle + semantic tokens), reset, `100dvh` shell, full Component Sheet primitives (buttons, bottom nav, sidebar rail, segmented control, breadcrumbs, sheets, inputs/switches, status badges, toasts), and auth card styles.
-- `js/` — Vanilla framework modules (`theme`, `status` `[ H ]`–`[ Ne ]`, `toast`, `icons`, `format`, `shell`, `router`, `pwa`).
+- `css/` — Monochrome tokens (`dark` default + `light` toggle + `--glass-*` dock tokens + semantic tokens), reset with `overscroll-behavior-y: none` and shell viewport locking (`base.css`), `100dvh` shells with enclosed `.system-main` / `.page-main` scrolling (`shell.css`), full Component Sheet primitives including the fixed equal-width pill glass floating nav dock (`blur(22px)`, optional `spaced` / `solid` modifiers), sidebar rail, segmented control, breadcrumbs, sheets, inputs/switches, status badges, toasts (`components.css`), and auth card styles (`auth.css`).
+- `js/` — Vanilla framework modules (`theme`, `status` `[ H ]`–`[ Ne ]`, `toast`, `icons`, `format`, `shell` with `createFloatingNavBar` returning `{ element, setActive, setShape, setSurface }`, `router`, `pwa`).
 - `auth/` — Calculator-compatible Cloud Firestore REST API v1 PBKDF2-HMAC-SHA256 auth client (`auth.js`), `createAuthView()`, `crypto.js`, `validation.js`, and `demo.html`.
 - `rules/` — Locked `/accounts/{username}` base `firestore.rules`, extension template, `firebase-blueprint.base.json`, and zero-dep `spaced-compose-rules` CLI.
 - `pwa/` — Relative `./` `manifest.template.json` and offline `sw.template.js` (bypassing `firestore.googleapis.com`).
@@ -17,50 +17,32 @@ Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
 ---
 
-## Migration Workflow (Moving to Your New Repo)
+## What's New in v1.2.0
 
-### Step 1: Split `spaced-core/` into a new GitHub repository
+- **Floating Pill Glass Navigation Dock (Default):** Fixed equal-width grid tabs (`max-width: 392px`, never stretching full width on desktop), outline-only `1.5px` monochrome icons (no filled icon swaps), smooth sliding active highlight (`180ms cubic-bezier(0.22, 1, 0.36, 1)`), and frosted monochrome glass (`backdrop-filter: blur(22px)`, zero gradients). Optional `shape: 'spaced'` and `surface: 'solid'` modifiers remain available via `createFloatingNavBar` / `createBottomNav` and `setShape()` / `setSurface()`.
+- **Viewport-Locked Enclosed Internal Scroll:** `css/base.css` and `css/shell.css` lock `html`/`body` and app shells to `100dvh` (`overflow: hidden; overscroll-behavior: none;`), pin headers and docks outside the scrollable area, and enclose scrollable page content inside `.system-main` / `.page-main` (`overflow-y: auto; overscroll-behavior: contain;`) with thin monochrome scrollbars to prevent browser pull-to-refresh reloads.
+- **Desktop Dock Hide Fix:** `.fnav-dock.mobile-bottom-nav` cleanly overrides `.fnav-dock` so mobile docks stay hidden at `>= 768px` regardless of stylesheet import order.
 
-From the root of `spaced-calculator`:
+---
 
-```bash
-# Option A: Clean split preserving history of spaced-core/
-git subtree split --prefix=spaced-core -b spaced-core-export
-mkdir ../spaced-core && cd ../spaced-core
-git init
-git pull ../spaced-calculator spaced-core-export
-git branch -M main
-git remote add origin https://github.com/thalaivar96/spaced-core.git
-git push -u origin main
-```
+## Migration Workflow
 
-Or copy the folder directly if you want a fresh commit history:
-
-```bash
-cp -r spaced-core ../spaced-core
-cd ../spaced-core
-git init && git add . && git commit -m "feat: initial @spaced/core package"
-git branch -M main
-git remote add origin https://github.com/thalaivar96/spaced-core.git
-git push -u origin main
-```
-
-### Step 2: Verify & tag a release in `spaced-core`
+### Step 1: Verify & tag a release in `spaced-core`
 
 ```bash
 npm test
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.2.0
+git push origin v1.2.0
 ```
 
 *(Optionally publish to GitHub Packages or npm with `npm publish`, or install directly from GitHub via tag.)*
 
-### Step 3: Install in any Vite or Node SPACED app
+### Step 2: Install in any Vite or Node SPACED app
 
 Install directly from GitHub tag (no npm registry setup required):
 
 ```bash
-npm install github:thalaivar96/spaced-core#v1.0.0
+npm install github:thalaivar96/spaced-core#v1.2.0
 ```
 
 Or if published to npm / GitHub Packages:
@@ -69,7 +51,7 @@ Or if published to npm / GitHub Packages:
 npm install @spaced/core
 ```
 
-### Step 4: Wire theme, framework, auth, and PWA in your Vite app
+### Step 3: Wire theme, framework, auth, and PWA in your Vite app
 
 In `src/main.js` (or `src/main.ts`):
 
@@ -97,7 +79,11 @@ const root = document.getElementById('app');
 const router = createHashRouter({
   routes: ['home', 'about'],
   defaultRoute: 'home',
-  onChange: () => render(),
+  onChange: () => {
+    render();
+    const scrollEl = root.querySelector('.system-main, .page-main');
+    if (scrollEl) scrollEl.scrollTop = 0;
+  },
 });
 router.start();
 
@@ -107,7 +93,7 @@ function render() {
   if (!session) {
     root.appendChild(
       createAuthView({
-        appVersion: 'v1.0.0',
+        appVersion: 'v1.2.0',
         onAuthenticated: () => render(),
       })
     );
@@ -118,7 +104,7 @@ function render() {
     const about = createAboutContent({
       appTitle: 'SPACED / NOTES',
       statusCode: 'He',
-      version: 'v1.0.0',
+      version: 'v1.2.0',
       launchDate: '26/12/2026',
       username: session.username,
       onLogout: () => {
@@ -157,6 +143,35 @@ function render() {
 render();
 ```
 
+### Step 4: Persistent floating navigation dock (multi-view apps)
+
+Keep the dock element mounted outside route swaps so the sliding indicator animates smoothly:
+
+```js
+import { createFloatingNavBar, iconHome, iconCalendar, iconSearch, iconSettings } from '@spaced/core';
+
+const dock = createFloatingNavBar({
+  items: [
+    { id: 'home', label: 'HOME', icon: iconHome },
+    { id: 'calendar', label: 'CALENDAR', icon: iconCalendar },
+    { id: 'search', label: 'SEARCH', icon: iconSearch },
+    { id: 'settings', label: 'SETTINGS', icon: iconSettings },
+  ],
+  activeId: 'home',
+  useCurrentPage: true,
+  shape: 'pill',    // default; optional: 'spaced'
+  surface: 'glass', // default (blur 22px, zero gradients); optional: 'solid'
+  onSelect: (id) => router.navigate(id),
+});
+
+dock.element.classList.add('mobile-bottom-nav');
+// On route change:
+dock.setActive(router.getRoute());
+// Optional runtime toggles:
+// dock.setShape('spaced');
+// dock.setSurface('solid');
+```
+
 ### Step 5: Compose `firestore.rules` for each app
 
 Keep the shared `/accounts/{username}` credential rules locked in `@spaced/core` and define only your app's subcollection rules in `firestore.extension.rules`:
@@ -174,6 +189,18 @@ Add `"compose-rules": "spaced-compose-rules --ext ./firestore.extension.rules --
 ### Step 6: Copy PWA templates into `public/`
 
 Copy `manifest.template.json` and `sw.template.js` from `node_modules/@spaced/core/pwa/` into your app's `public/` directory and replace `{app}`, `{version}`, and `APPNAME`.
+
+---
+
+## Enclosed Internal Scroll Checklist
+
+All SPACED apps using `.system-shell` or `.shell` follow these layout rules:
+
+- Never scroll `html` or `body` — `css/base.css` applies `overscroll-behavior-y: none;` globally and locks `height: 100dvh; overflow: hidden; overscroll-behavior: none;` whenever `.system-shell` or `.shell` is mounted.
+- Keep headers and floating docks outside `.system-main` / `.page-main`.
+- Place all scrollable content inside `.system-main` or `.page-main` (`overflow-y: auto; overscroll-behavior: contain;`).
+- Reset `scrollTop = 0` on `.system-main` / `.page-main` on route navigation.
+- When using a sticky sidebar inside `.system-main`, apply `position: sticky` directly to the grid column item rather than a shrink-wrapped child container.
 
 ---
 
