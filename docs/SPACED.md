@@ -45,12 +45,12 @@ Rules:
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
 | `bg-base` | `#0E0E0E` | App canvas / primary background |
-| `bg-surface` | `#161616` | Elevated panels, auth card, sheets, inputs, bottom bars |
+| `bg-surface` | `#161616` | Elevated panels, auth card, sheets, inputs, floating dock |
 | `bg-input` | `#111111` | Text & select input background |
-| `bg-surface-hover` | `#1E1E1E` | Hover / subtle pressed surface |
+| `bg-surface-hover` | `#1E1E1E` | Hover / active dock pill surface |
 | `bg-surface-press` | `#242424` | Active pressed surface |
 | `border-subtle` | `#262626` | Occasional single hairline dividers (`1px solid`) |
-| `border-strong` | `#3A3A3A` | Focused input borders, active outlines, modal borders |
+| `border-strong` | `#3A3A3A` | Focused input borders, active outlines, dock borders, modal borders |
 | `text-primary` | `#EAEAEA` | Primary text, main values, active icons |
 | `text-secondary` | `#9A9A9A` | Secondary labels, metadata, inactive icons |
 | `text-muted` | `#666666` | Hints, placeholders, disabled states |
@@ -65,7 +65,7 @@ Default MUST always be Dark. Offer an optional monochrome Light toggle in Settin
 | Token | Hex | Usage |
 | :--- | :--- | :--- |
 | `bg-base` | `#F4F4F4` | Canvas |
-| `bg-surface` | `#FFFFFF` | Cards / sheets |
+| `bg-surface` | `#FFFFFF` | Cards / sheets / floating dock |
 | `bg-input` | `#FAFAFA` | Text & select inputs |
 | `border-subtle` | `#E0E0E0` | Hairline dividers |
 | `text-primary` | `#141414` | Primary text |
@@ -102,11 +102,11 @@ Monochrome UI with desaturated accents strictly for errors, warnings, or irrever
 
 ## 5. Geometry, Density, Icons & Motion
 
-- **Corner Radius:** `8px` for buttons, inputs, tags, badges; `12px` for cards, panels, sheets, auth card, modals.
+- **Corner Radius:** Configurable via CSS variables (`--radius-control`: `8px` default for buttons, active nav containers, inputs, tags, badges; `--radius-card`: `12px` default for cards, panels, floating nav dock, sheets, auth card, modals).
 - **Separation:** **Whitespace first.** Occasional single `1px solid` horizontal hairline dividers (`border-subtle`). **No nested wireframe boxes.** No drop shadows or elevation blurs.
 - **Density (Adaptive):** Airy and calm for simple utilities (calculator, calendar); compact and focused for dev tools.
-- **Icons:** Thin-stroke outline monochrome icons (Lucide or Phosphor Light, uniform `1.5px` stroke weight). Never mix filled and outlined families.
-- **Motion:** Micro functional feedback only (`80ms–120ms` opacity/color transitions). Zero bounce, zero parallax, zero decorative loops. Respect `prefers-reduced-motion`.
+- **Icons:** Thin-stroke outline monochrome icons (`1.5px` stroke weight) for general UI and inactive floating dock items; filled monochrome variants are reserved strictly for the single active item inside the floating navigation dock.
+- **Motion:** Micro functional feedback only (`80ms–140ms` opacity/color/transform transitions). Zero bounce, zero parallax, zero decorative loops. Respect `prefers-reduced-motion`.
 - **Haptics (Android):** Off by default / minimal.
 
 ---
@@ -188,8 +188,8 @@ Use `rules/firestore.base.rules` (and `spaced-compose-rules` when adding app sub
 - Bottom meta line in `Space Mono`: `SESSION: SECURE · V{version}`.
 
 ### C. Header Mark, Navigation & Scope
-- **Header mark (visible on main screen):** Quiet top label — `SPACED / {APP NAME}` (`SPACED` in `#9A9A9A`, app name in `#EAEAEA`).
-- **Thumb-zone first (Mobile):** Anchor primary actions and bottom navigation bar at the bottom. Only **one** active nav item at a time (bright `#EAEAEA` icon/text + single horizontal `2px` underline bar).
+- **Header mark:** Quiet top label — `SPACED / {APP NAME}` (`SPACED` in `#9A9A9A`, app name in `#EAEAEA`). On multi-view desktop headers, give the left brand container a fixed slot width (`196px`) so center-aligned nav links never shift horizontally when routes change. On mobile (`< 768px`), render signed-in account buttons as a compact `40x40px` 2-character uppercase chip matching icon button size.
+- **Thumb-zone first (Mobile Floating Dock):** Anchor mobile navigation as a centered floating dock (`--bg-surface`, `1px solid var(--border-strong)`, `--radius-card`) above the bottom safe area (`max(12px, env(safe-area-inset-bottom))`). Only **one** item is active at a time: inactive items display a `1.5px` outline icon (`44x44px` hit target); the active item displays a filled monochrome icon + inline `ALL UPPERCASE` label inside a `--bg-surface-hover` + `1px solid var(--border-strong)` (`--radius-control`) container.
 - **One app = one job:** Strict single-purpose utility scope.
 
 ### D. Mandatory `ABOUT` Section
@@ -245,7 +245,7 @@ Render as pure monochrome bordered badges in `Space Mono`, `8px` radius, `1px so
 
 ## 9. Solo Review Gate (Checklist Before Shipping)
 
-- [ ] Matches all 3 reference sheets (Component Sheet, Splash Screen, Auth Screen).
+- [ ] Matches all 3 reference sheets (Component Sheet, Splash Screen, Auth Screen) plus floating dock specification.
 - [ ] Pure monochrome dark default (`#0E0E0E` / `#EAEAEA`), optional light toggle works, zero neon/glows/gradients/shadows/emojis.
 - [ ] `Space Mono` + `tabular-nums` on numbers, dates (`DD/MM/YYYY`), 12-hour times (`h:mm AM/PM`), versions, codes, and badges.
 - [ ] Labels/buttons/nav are `ALL UPPERCASE`; copy is ultra-terse.
