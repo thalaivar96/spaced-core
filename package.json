@@ -1,7 +1,7 @@
 {
   "name": "@spaced/core",
-  "version": "1.2.0",
-  "description": "Pure monochrome design system, vanilla DOM shell/router, Cloud Firestore REST PBKDF2 auth, PWA templates, and composable Firestore rules for SPACED apps.",
+  "version": "1.5.0",
+  "description": "Pure monochrome design system, opt-in InfinitySpace halftone theme, vanilla DOM shell/router, Cloud Firestore REST PBKDF2 auth, PWA templates, and composable Firestore rules for SPACED apps.",
   "type": "module",
   "license": "Apache-2.0",
   "main": "./js/index.js",
@@ -15,6 +15,7 @@
     "./shell": "./js/shell.js",
     "./router": "./js/router.js",
     "./pwa": "./js/pwa.js",
+    "./infinity-space": "./js/infinity-space.js",
     "./auth": "./auth/index.js",
     "./auth/client": "./auth/auth.js",
     "./auth/view": "./auth/auth-view.js",
@@ -30,6 +31,8 @@
     "./css/shell.css": "./css/shell.css",
     "./css/components.css": "./css/components.css",
     "./css/auth.css": "./css/auth.css",
+    "./css/infinity-space.css": "./css/infinity-space.css",
+    "./infinity-space/css": "./css/infinity-space.css",
     "./css/spaced-theme.css": "./css/spaced-theme.css",
     "./pwa/manifest.template.json": "./pwa/manifest.template.json",
     "./pwa/sw.template.js": "./pwa/sw.template.js",
@@ -45,7 +48,8 @@
     "js/",
     "pwa/",
     "rules/",
-    "README.md"
+    "README.md",
+    "WHAT_CHANGED.md"
   ],
   "scripts": {
     "test": "node --test tests/spaced-core.test.mjs",
@@ -58,6 +62,8 @@
     "spaced",
     "monochrome",
     "design-system",
+    "infinity-space",
+    "halftone",
     "vanilla-js",
     "firestore-rest",
     "pbkdf2",
