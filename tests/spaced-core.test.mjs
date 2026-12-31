@@ -26,6 +26,11 @@ import {
 import { SPACED_STATUS, getStatusMeta } from '../js/status.js';
 import { formatHashForRoute, parseHashRoute } from '../js/router.js';
 import { formatShortUsername } from '../js/shell.js';
+import {
+  INFINITY_MODES,
+  mountInfinitySpace,
+  normalizeInfinityMode,
+} from '../js/infinity-space.js';
 import { composeFirestoreRules } from '../rules/compose-rules.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -154,6 +159,48 @@ test('theme tokens, sliding pill glass dock styles, enclosed internal scroll, an
   assert.ok(shellJs.includes('setShape'));
   assert.ok(shellJs.includes('setSurface'));
   assert.ok(!shellJs.includes('fnav-icon-filled'));
+});
+
+test('InfinitySpace v1.5.0 exports, CSS, JS default canvas mode, and docs align cleanly', () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(PKG_ROOT, 'package.json'), 'utf8'));
+  const indexJs = fs.readFileSync(path.join(PKG_ROOT, 'js', 'index.js'), 'utf8');
+  const infinityJs = fs.readFileSync(path.join(PKG_ROOT, 'js', 'infinity-space.js'), 'utf8');
+  const infinityCss = fs.readFileSync(path.join(PKG_ROOT, 'css', 'infinity-space.css'), 'utf8');
+  const spacedMd = fs.readFileSync(path.join(PKG_ROOT, 'docs', 'SPACED.md'), 'utf8');
+  const readmeMd = fs.readFileSync(path.join(PKG_ROOT, 'README.md'), 'utf8');
+  const whatChangedMd = fs.readFileSync(path.join(PKG_ROOT, 'WHAT_CHANGED.md'), 'utf8');
+
+  assert.equal(pkg.version, '1.5.0');
+  assert.equal(pkg.exports['./infinity-space'], './js/infinity-space.js');
+  assert.equal(pkg.exports['./infinity-space/css'], './css/infinity-space.css');
+  assert.equal(pkg.exports['./css/infinity-space.css'], './css/infinity-space.css');
+
+  assert.ok(indexJs.includes("./infinity-space.js"));
+  assert.equal(INFINITY_MODES.CANVAS, 'canvas');
+  assert.equal(INFINITY_MODES.FRAME, 'frame');
+  assert.equal(normalizeInfinityMode(), 'canvas');
+  assert.equal(normalizeInfinityMode('InfinitySpace-canvas'), 'canvas');
+  assert.equal(normalizeInfinityMode('frame'), 'frame');
+  assert.equal(normalizeInfinityMode('InfinitySpace-frame'), 'frame');
+
+  const noopHandle = mountInfinitySpace();
+  assert.equal(noopHandle.getMode(), 'canvas');
+  assert.equal(typeof noopHandle.setMode, 'function');
+  assert.equal(typeof noopHandle.redraw, 'function');
+  assert.equal(typeof noopHandle.destroy, 'function');
+
+  assert.ok(infinityJs.includes('prefers-reduced-motion'));
+  assert.ok(infinityCss.includes("[data-infinity-space='canvas']"));
+  assert.ok(infinityCss.includes("[data-infinity-space='frame']"));
+  assert.ok(infinityCss.includes("html[data-theme='light'] [data-infinity-space='canvas'] .sheet-panel"));
+  assert.ok(!infinityCss.includes('linear-gradient'));
+  assert.ok(!infinityCss.includes('radial-gradient'));
+
+  assert.ok(spacedMd.includes('InfinitySpace-canvas'));
+  assert.ok(spacedMd.includes('InfinitySpace-frame'));
+  assert.ok(readmeMd.includes('v1.5.0'));
+  assert.ok(whatChangedMd.includes('v1.2.0 → v1.5.0'));
+  assert.ok(whatChangedMd.includes('v1.1.0 → v1.2.0'));
 });
 
 test('Firestore rules composer preserves locked /accounts rules and injects app extensions cleanly', () => {
