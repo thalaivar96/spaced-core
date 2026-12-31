@@ -23,7 +23,7 @@ Rules:
 ## 2. Hard Bans (Zero Exceptions)
 
 - **NO neon colors, glowing effects, bloom, outer-glow shadows, or colored halos.**
-- **NO gradients** anywhere in UI, backgrounds, buttons, or logos.
+- **NO gradients** anywhere in UI, backgrounds, buttons, or logos (including opt-in `InfinitySpace` hero transitions, which fade per-dot opacity cleanly inside 2D canvas without CSS gradients).
 - **NO emojis** anywhere in the UI (titles, labels, buttons, empty states, toasts, errors, splash screens, metadata).
 - **NO colored logos.** The `SPACED` mark and every app logo/icon MUST be pure monochrome.
 - **NO Material You / dynamic wallpaper color theming on Android.** Disable dynamic colors explicitly.
@@ -111,10 +111,10 @@ Monochrome UI with desaturated accents strictly for errors, warnings, or irrever
 ## 5. Geometry, Density, Icons & Motion
 
 - **Corner Radius:** Configurable via CSS variables (`--radius-control`: `8px` default for buttons, inputs, tags, badges; `--radius-card`: `12px` default for cards, panels, sheets, auth card, modals). Floating navigation dock defaults to pill capsule (`999px`) with optional `spaced` (`--radius-card` / `--radius-control`) modifier.
-- **Separation:** **Whitespace first.** Occasional single `1px solid` horizontal hairline dividers (`border-subtle`). **No nested wireframe boxes.** No drop shadows. Translucent monochrome backdrop blur (`backdrop-filter: blur(22px)`, zero gradients or color tint) is reserved strictly for the floating navigation dock.
+- **Separation:** **Whitespace first.** Occasional single `1px solid` horizontal hairline dividers (`border-subtle`). **No nested wireframe boxes.** No drop shadows. Translucent monochrome backdrop blur is reserved strictly for the floating navigation dock (`backdrop-filter: blur(22px)`) and, when an app explicitly opts into **`InfinitySpace-canvas`**, semi-opaque monochrome surfaces (`rgba(22, 22, 22, 0.78)` dark / `rgba(255, 255, 255, 0.78)` light with `backdrop-filter: blur(8px–10px)` and zero gradients).
 - **Density (Adaptive):** Airy and calm for simple utilities (calculator, calendar); compact and focused for dev tools.
 - **Icons:** Thin-stroke outline monochrome icons (`1.5px` stroke weight) across all UI and **all** floating navigation dock states (no filled icon swaps). Active nav items are indicated by `--text-primary` contrast and the sliding monochrome indicator highlight.
-- **Motion:** Micro functional feedback only (`80ms–180ms` opacity/color/transform transitions). Zero bounce, zero parallax, zero decorative loops. Respect `prefers-reduced-motion`.
+- **Motion:** Micro functional feedback only (`80ms–180ms` opacity/color/transform transitions). Zero bounce, zero parallax, zero exaggerated loops. When **opt-in `InfinitySpace`** is explicitly enabled on an app, its subtle monochrome halftone dot-matrix wave (`<canvas>`) pauses when hidden and falls back to a static frame under `prefers-reduced-motion: reduce)`.
 - **Haptics (Android):** Off by default / minimal.
 
 ---
@@ -195,10 +195,14 @@ Use `rules/firestore.base.rules` (and `spaced-compose-rules` when adding app sub
 - Buttons: Solid inverted `SIGN IN` + outlined `CREATE AN ACCOUNT` (switches cleanly into sign-up mode).
 - Bottom meta line in `Space Mono`: `SESSION: SECURE · V{version}`.
 
-### C. Header Mark, Navigation & Scope
+### C. Header Mark, Navigation, Scope & Opt-In `InfinitySpace`
 - **Header mark:** Quiet top label — `SPACED / {APP NAME}` (`SPACED` in `#9A9A9A`, app name in `#EAEAEA`). On multi-view desktop headers, give the left brand container a fixed slot width (`196px`) so center-aligned nav links never shift horizontally when routes change. On mobile (`< 768px`), render signed-in account buttons as a compact `40x40px` 2-character uppercase chip matching icon button size.
 - **Viewport-Locked Enclosed Internal Scroll (Mandatory):** SPACED apps must never scroll the root document (`html`/`body`). Lock the outer shell to `100dvh` (`overflow: hidden; overscroll-behavior: none;`), keep the header and footer/dock outside the scrollable region, and enclose all scrollable content inside `.system-main` or `.page-main` (`flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain;`). This keeps headers pinned, blocks browser pull-to-refresh reloads, and separates content scroll physics from shell chrome.
 - **Floating Navigation Dock (Pill + Monochrome Glass Default):** Anchor navigation as a centered floating dock (`width: min(392px, calc(100% - 24px))`, never full desktop width) above the bottom safe area (`max(12px, env(safe-area-inset-bottom))`). Tabs use equal flexible grid slots (`grid-template-columns: repeat(N, minmax(0, 1fr))`) with `1.5px` outline-only monochrome icons stacked above `ALL UPPERCASE` labels (`10px`, `0.06em` tracking). Switching tabs glides a single sliding monochrome highlight (`transform: translateX(calc(index * 100%))`, `180ms cubic-bezier(0.22, 1, 0.36, 1)`) without expanding or shifting tab positions; keep the dock mounted outside route swaps so the slide animates across views. Default appearance is pill capsule (`999px`) with translucent monochrome glass (`--glass-bg`, `--glass-border`, `--glass-active-bg`, `--glass-active-border`, `backdrop-filter: blur(22px)`, zero gradients); optional `.is-spaced` (`shape: 'spaced'`) and `.is-solid` (`surface: 'solid'`) modifiers are supported via `createFloatingNavBar` / `createBottomNav` (`setShape()` / `setSurface()`). Multi-view desktop shells using a top nav hide `.fnav-dock.mobile-bottom-nav` at `>= 768px`.
+- **Opt-In `InfinitySpace` Halftone Theme (Optional Extension):** Standard apps remain flat solid `#0E0E0E` / `#F4F4F4` by default. Only when explicitly requested may an app import `@spaced/core/infinity-space/css` and `@spaced/core/infinity-space` (`mountInfinitySpace({ mode, ... })`):
+  - **`InfinitySpace-canvas` (`'canvas'`, default):** Full-viewport staggered monochrome halftone dot-matrix backdrop (`#070708` dark / `#EEEEEE` light, pure monochrome dots with elliptical center-to-edge radial falloff and zero edge sparkles) behind transparent `.system-main` / `.page-main` with blurred semi-opaque monochrome `.system-header`, `.card`, `.sheet-panel`, `.auth-card`, and `[data-infinity-surface]` containers.
+  - **`InfinitySpace-frame` (`'frame'`):** Seamless borderless halftone matrix bleed in the Hero section fading smoothly inside canvas into solid `--bg-base` across the content body, anchored by a subtle halftone dot echo inside the Footer.
+  - **Invariants:** Pure monochrome dark + light parity, zero neon/color/sparkles/CSS gradients, pauses automatically when `document.hidden`, and renders statically under `prefers-reduced-motion: reduce`.
 - **One app = one job:** Strict single-purpose utility scope.
 
 ### D. Mandatory `ABOUT` Section
@@ -255,7 +259,7 @@ Render as pure monochrome bordered badges in `Space Mono`, `8px` radius, `1px so
 
 ## 9. Solo Review Gate (Checklist Before Shipping)
 
-- [ ] Matches all 3 reference sheets (Component Sheet, Splash Screen, Auth Screen) plus floating pill glass dock specification.
+- [ ] Matches all 3 reference sheets (Component Sheet, Splash Screen, Auth Screen) plus floating pill glass dock specification (and `InfinitySpace` rules if explicitly opted in).
 - [ ] Pure monochrome dark default (`#0E0E0E` / `#EAEAEA`), optional light toggle works, zero neon/glows/gradients/shadows/emojis.
 - [ ] `Space Mono` + `tabular-nums` on numbers, dates (`DD/MM/YYYY`), 12-hour times (`h:mm AM/PM`), versions, codes, and badges.
 - [ ] Labels/buttons/nav are `ALL UPPERCASE`; copy is ultra-terse.
