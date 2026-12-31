@@ -6,4 +6,5 @@ export * from './format.js';
 export * from './shell.js';
 export * from './router.js';
 export * from './pwa.js';
+export * from './infinity-space.js';
 export * from '../auth/index.js';
