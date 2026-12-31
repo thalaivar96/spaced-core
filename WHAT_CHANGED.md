@@ -1,3 +1,67 @@
+# WHAT CHANGED — `@spaced/core` v1.2.0 → v1.5.0
+
+Summary of every change between `@spaced/core` **`1.2.0`** and **`1.5.0`**.
+
+---
+
+## At a Glance
+
+| Area | v1.2.0 | v1.5.0 |
+| :--- | :--- | :--- |
+| **Package Version** | `1.2.0` | `1.5.0` |
+| **Halftone Theme System** | Flat `#0E0E0E` / `#F4F4F4` monochrome only | Optional opt-in **`InfinitySpace`** halftone dot-matrix theme extension (`@spaced/core/infinity-space` + `@spaced/core/infinity-space/css`); standard apps remain flat unless opted in |
+| **`InfinitySpace-canvas` (Default)** | N/A | `'canvas'` mode: full-viewport staggered halftone dot matrix canvas behind transparent `.system-main` / `.page-main`, with blurred semi-opaque monochrome `.system-header`, `.card`, `.sheet-panel`, `.auth-card`, and `[data-infinity-surface]` surfaces |
+| **`InfinitySpace-frame`** | N/A | `'frame'` mode: seamless halftone matrix bleed across Hero (melting per-dot into `--bg-base`, zero CSS gradients) + subtle Footer halftone echo, keeping content sections solid `--bg-base` |
+| **Theme & Motion Compliance** | Monochrome dark/light CSS tokens | Pure monochrome dark & light parity (`MutationObserver` on `data-theme`), pauses on `document.hidden`, static frame under `prefers-reduced-motion: reduce`, zero edge sparkles |
+| **Documentation & Tests** | `v1.2.0` baseline docs & assertions | Updated `README.md`, `WHAT_CHANGED.md`, `docs/SPACED.md`, and `tests/spaced-core.test.mjs` with `v1.5.0` coverage |
+
+---
+
+## File-by-File Changes (8 Files)
+
+### 1. `package.json`
+- Bumped `"version"` from `"1.2.0"` to `"1.5.0"`.
+- Added opt-in package subpath exports:
+  - `"./infinity-space": "./js/infinity-space.js"`
+  - `"./infinity-space/css": "./css/infinity-space.css"`
+  - `"./css/infinity-space.css": "./css/infinity-space.css"`
+- Added `"WHAT_CHANGED.md"` to `"files"` and `"infinity-space"`, `"halftone"` to `"keywords"`.
+
+### 2. `css/infinity-space.css` *(New)*
+- Opt-in stylesheet scoped via `[data-infinity-space='canvas']` and `[data-infinity-space='frame']` (never loaded by default `@spaced/core/css`).
+- Styles `.infinity-backdrop-canvas`, `.infinity-hero-canvas`, `.infinity-footer-canvas`, transparent `.system-main` / `.page-main` (`canvas` mode), blurred semi-opaque monochrome headers and surface containers (`rgba(22, 22, 22, 0.78)` dark / `rgba(255, 255, 255, 0.78)` light, zero gradients), and framed `.infinity-frame-hero` / `.infinity-frame-footer` layers (`frame` mode).
+
+### 3. `js/infinity-space.js` *(New)*
+- Exports `INFINITY_MODES` (`{ CANVAS: 'canvas', FRAME: 'frame' }`), `normalizeInfinityMode(mode)`, and `mountInfinitySpace({ mode = 'canvas', shell, hero, footer, scrollMain, spacing, waveSpeed, waveFrequency })`.
+- Defaults to `'canvas'` (`InfinitySpace-canvas`), injects/manages canvas layers non-destructively, scales up to `dpr <= 2`, observes resizes (`ResizeObserver`) and theme changes (`data-theme`), pauses when hidden, respects `prefers-reduced-motion`, and returns `{ getMode, setMode, redraw, destroy }`.
+
+### 4. `js/index.js`
+- Added `export * from './infinity-space.js';` so consumers importing `@spaced/core` can also access `mountInfinitySpace`, `INFINITY_MODES`, and `normalizeInfinityMode`.
+
+### 5. `docs/SPACED.md`
+- Updated Sections 2, 5, 6.C, and 9 to formally document opt-in `InfinitySpace` (`InfinitySpace-canvas` default and `InfinitySpace-frame`), allowing blurred semi-opaque monochrome surfaces strictly under `InfinitySpace-canvas` while preserving zero gradients, zero sparkles, dark/light parity, and `prefers-reduced-motion` compliance.
+
+### 6. `README.md`
+- Added **What's New in v1.5.0** and **Step 5: Opt-in `InfinitySpace` halftone theme**, and updated release tag/version examples to `v1.5.0`.
+
+### 7. `WHAT_CHANGED.md`
+- Added `v1.2.0 → v1.5.0` release summary above the preserved `v1.1.0 → v1.2.0` history.
+
+### 8. `tests/spaced-core.test.mjs`
+- Added `v1.5.0` assertions verifying `package.json` version and exports, `css/infinity-space.css` rules (dark & light parity, zero CSS gradients), `js/infinity-space.js` default `'canvas'` mode and exported API, `js/index.js` re-export, and documentation sync.
+
+---
+
+## Upgrade Notes for Consuming Apps
+
+- **Zero breaking changes:** Apps using only `@spaced/core/css` stay completely flat `#0E0E0E` / `#F4F4F4` with no extra canvas or CSS overhead.
+- **To opt into `InfinitySpace`:**
+  1. Import `'@spaced/core/infinity-space/css'` after `'@spaced/core/css'`.
+  2. Call `mountInfinitySpace({ mode: 'canvas' })` (or `mode: 'frame'` with optional `hero` and `footer` elements).
+  3. Add `data-infinity-surface` to any custom card/callout container that should receive translucent monochrome frosting in `'canvas'` mode.
+
+---
+
 # WHAT CHANGED — `@spaced/core` v1.1.0 → v1.2.0
 
 Summary of every change between published `@spaced/core` **`1.1.0`** and **`1.2.0`**.
