@@ -1,0 +1,93 @@
+/* SPACED — Optional InfinitySpace Halftone Theme Extension (v1.5.0)
+ * Opt-in only: import '@spaced/core/infinity-space/css' alongside '@spaced/core/css'
+ * and mount via mountInfinitySpace({ mode: 'canvas' | 'frame', ... }).
+ * Pure monochrome, dark-first with light theme support, zero gradients.
+ */
+
+[data-infinity-space] {
+  position: relative;
+}
+
+.infinity-backdrop-canvas,
+.infinity-hero-canvas,
+.infinity-footer-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =====================================================================
+ * InfinitySpace-canvas (Default): Full-viewport backdrop + frosted surfaces
+ * ===================================================================== */
+[data-infinity-space='canvas'] .infinity-backdrop-canvas {
+  display: block;
+}
+
+[data-infinity-space='canvas'] .system-main,
+[data-infinity-space='canvas'] .page-main {
+  position: relative;
+  z-index: 1;
+  background-color: transparent;
+}
+
+[data-infinity-space='canvas'] .system-header,
+[data-infinity-space='canvas'] .top-header {
+  z-index: 30;
+  background-color: rgba(14, 14, 14, 0.78);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+[data-infinity-space='canvas'] .card,
+[data-infinity-space='canvas'] .sheet-panel,
+[data-infinity-space='canvas'] .auth-card,
+[data-infinity-space='canvas'] [data-infinity-surface] {
+  background-color: rgba(22, 22, 22, 0.78);
+  border-color: var(--border-strong);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+html[data-theme='light'] [data-infinity-space='canvas'] .system-header,
+html[data-theme='light'] [data-infinity-space='canvas'] .top-header {
+  background-color: rgba(244, 244, 244, 0.8);
+}
+
+html[data-theme='light'] [data-infinity-space='canvas'] .card,
+html[data-theme='light'] [data-infinity-space='canvas'] .sheet-panel,
+html[data-theme='light'] [data-infinity-space='canvas'] .auth-card,
+html[data-theme='light'] [data-infinity-space='canvas'] [data-infinity-surface] {
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+/* =====================================================================
+ * InfinitySpace-frame: Full-bleed Hero matrix + Footer halftone echo
+ * ===================================================================== */
+[data-infinity-space='frame'] .system-main,
+[data-infinity-space='frame'] .page-main {
+  position: relative;
+  z-index: 1;
+  background-color: var(--bg-base);
+}
+
+[data-infinity-space='frame'] .infinity-frame-hero,
+[data-infinity-space='frame'] .infinity-frame-footer {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--bg-base);
+}
+
+[data-infinity-space='frame'] .infinity-frame-hero .infinity-hero-canvas,
+[data-infinity-space='frame'] .infinity-frame-footer .infinity-footer-canvas {
+  display: block;
+}
+
+[data-infinity-space='frame'] .infinity-frame-hero > :not(.infinity-hero-canvas),
+[data-infinity-space='frame'] .infinity-frame-footer > :not(.infinity-footer-canvas) {
+  position: relative;
+  z-index: 1;
+}
