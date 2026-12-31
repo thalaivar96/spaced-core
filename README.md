@@ -1,6 +1,6 @@
 # @spaced/core
 
-Standardized pure monochrome design system, vanilla DOM framework (viewport-locked app shell, enclosed internal scroll, sliding pill glass floating dock, hash router, PWA helpers, toasts, icons, status badges), Cloud Firestore REST API v1 PBKDF2 authentication, and composable Firestore security rules shared across **SPACED** apps.
+Standardized pure monochrome design system, optional opt-in **InfinitySpace** halftone matrix themes, vanilla DOM framework (viewport-locked app shell, enclosed internal scroll, sliding pill glass floating dock, hash router, PWA helpers, toasts, icons, status badges), Cloud Firestore REST API v1 PBKDF2 authentication, and composable Firestore security rules shared across **SPACED** apps.
 
 Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
@@ -8,8 +8,8 @@ Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
 ## Package Contents
 
-- `css/` — Monochrome tokens (`dark` default + `light` toggle + `--glass-*` dock tokens + semantic tokens), reset with `overscroll-behavior-y: none` and shell viewport locking (`base.css`), `100dvh` shells with enclosed `.system-main` / `.page-main` scrolling (`shell.css`), full Component Sheet primitives including the fixed equal-width pill glass floating nav dock (`blur(22px)`, optional `spaced` / `solid` modifiers), sidebar rail, segmented control, breadcrumbs, sheets, inputs/switches, status badges, toasts (`components.css`), and auth card styles (`auth.css`).
-- `js/` — Vanilla framework modules (`theme`, `status` `[ H ]`–`[ Ne ]`, `toast`, `icons`, `format`, `shell` with `createFloatingNavBar` returning `{ element, setActive, setShape, setSurface }`, `router`, `pwa`).
+- `css/` — Monochrome tokens (`dark` default + `light` toggle + `--glass-*` dock tokens + semantic tokens), reset with `overscroll-behavior-y: none` and shell viewport locking (`base.css`), `100dvh` shells with enclosed `.system-main` / `.page-main` scrolling (`shell.css`), full Component Sheet primitives including the fixed equal-width pill glass floating nav dock (`blur(22px)`, optional `spaced` / `solid` modifiers), sidebar rail, segmented control, breadcrumbs, sheets, inputs/switches, status badges, toasts (`components.css`), auth card styles (`auth.css`), and **opt-in** `infinity-space.css` (`@spaced/core/infinity-space/css`).
+- `js/` — Vanilla framework modules (`theme`, `status` `[ H ]`–`[ Ne ]`, `toast`, `icons`, `format`, `shell` with `createFloatingNavBar` returning `{ element, setActive, setShape, setSurface }`, `router`, `pwa`, and **opt-in** `infinity-space` via `@spaced/core/infinity-space`).
 - `auth/` — Calculator-compatible Cloud Firestore REST API v1 PBKDF2-HMAC-SHA256 auth client (`auth.js`), `createAuthView()`, `crypto.js`, `validation.js`, and `demo.html`.
 - `rules/` — Locked `/accounts/{username}` base `firestore.rules`, extension template, `firebase-blueprint.base.json`, and zero-dep `spaced-compose-rules` CLI.
 - `pwa/` — Relative `./` `manifest.template.json` and offline `sw.template.js` (bypassing `firestore.googleapis.com`).
@@ -17,7 +17,14 @@ Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
 ---
 
-## What's New in v1.2.0
+## What's New in v1.5.0
+
+- **Opt-In `InfinitySpace` Halftone Theme Extension:** Added optional monochrome halftone dot-matrix theme modules (`css/infinity-space.css` + `js/infinity-space.js`, exported via `@spaced/core/infinity-space/css`, `@spaced/core/infinity-space`, and `@spaced/core`). Not loaded by default `@spaced/core/css` — apps remain flat `#0E0E0E` / `#F4F4F4` unless explicitly opted in.
+- **`InfinitySpace-canvas` (`'canvas'`, Default Mode):** Renders a full-viewport staggered monochrome halftone matrix canvas behind transparent `.system-main` / `.page-main`, paired with blurred semi-opaque monochrome `.system-header`, `.card`, `.sheet-panel`, `.auth-card`, and `[data-infinity-surface]` containers across Dark and Light themes.
+- **`InfinitySpace-frame` (`'frame'` Mode):** Renders a seamless halftone matrix bleed across the Hero (melting into `--bg-base` per dot with zero CSS gradients) plus a subtle Footer halftone dot echo, leaving the main content body solid `#0E0E0E` / `#F4F4F4`.
+- **Lifecycle & Accessibility:** HiDPI DPR-scaled 2D `<canvas>` (`<= 2x`), `ResizeObserver`, automatic pause on `document.hidden`, automatic re-paint on `data-theme` switches, and static non-animated fallback when `prefers-reduced-motion: reduce` is enabled.
+
+### Previously in v1.2.0
 
 - **Floating Pill Glass Navigation Dock (Default):** Fixed equal-width grid tabs (`max-width: 392px`, never stretching full width on desktop), outline-only `1.5px` monochrome icons (no filled icon swaps), smooth sliding active highlight (`180ms cubic-bezier(0.22, 1, 0.36, 1)`), and frosted monochrome glass (`backdrop-filter: blur(22px)`, zero gradients). Optional `shape: 'spaced'` and `surface: 'solid'` modifiers remain available via `createFloatingNavBar` / `createBottomNav` and `setShape()` / `setSurface()`.
 - **Viewport-Locked Enclosed Internal Scroll:** `css/base.css` and `css/shell.css` lock `html`/`body` and app shells to `100dvh` (`overflow: hidden; overscroll-behavior: none;`), pin headers and docks outside the scrollable area, and enclose scrollable page content inside `.system-main` / `.page-main` (`overflow-y: auto; overscroll-behavior: contain;`) with thin monochrome scrollbars to prevent browser pull-to-refresh reloads.
@@ -31,8 +38,8 @@ Zero runtime dependencies. Built for Vite, Node, and GitHub Pages apps.
 
 ```bash
 npm test
-git tag v1.2.0
-git push origin v1.2.0
+git tag v1.5.0
+git push origin v1.5.0
 ```
 
 *(Optionally publish to GitHub Packages or npm with `npm publish`, or install directly from GitHub via tag.)*
@@ -42,7 +49,7 @@ git push origin v1.2.0
 Install directly from GitHub tag (no npm registry setup required):
 
 ```bash
-npm install github:thalaivar96/spaced-core#v1.2.0
+npm install github:thalaivar96/spaced-core#v1.5.0
 ```
 
 Or if published to npm / GitHub Packages:
@@ -93,7 +100,7 @@ function render() {
   if (!session) {
     root.appendChild(
       createAuthView({
-        appVersion: 'v1.2.0',
+        appVersion: 'v1.5.0',
         onAuthenticated: () => render(),
       })
     );
@@ -104,7 +111,7 @@ function render() {
     const about = createAboutContent({
       appTitle: 'SPACED / NOTES',
       statusCode: 'He',
-      version: 'v1.2.0',
+      version: 'v1.5.0',
       launchDate: '26/12/2026',
       username: session.username,
       onLogout: () => {
@@ -172,7 +179,31 @@ dock.setActive(router.getRoute());
 // dock.setSurface('solid');
 ```
 
-### Step 5: Compose `firestore.rules` for each app
+### Step 5: Opt-in `InfinitySpace` halftone theme (optional per app)
+
+Only import and mount `InfinitySpace` on apps where the monochrome halftone canvas is explicitly wanted:
+
+```js
+import '@spaced/core/css';
+import '@spaced/core/infinity-space/css';
+import { INFINITY_MODES, mountInfinitySpace } from '@spaced/core/infinity-space';
+
+const infinity = mountInfinitySpace({
+  mode: INFINITY_MODES.CANVAS, // 'canvas' (default InfinitySpace-canvas) or 'frame' (InfinitySpace-frame)
+  shell: document.querySelector('.system-shell'),
+  hero: document.querySelector('.hub-hero'),     // optional; used in 'frame' mode
+  footer: document.querySelector('.hub-footer'), // optional; used in 'frame' mode
+  scrollMain: document.querySelector('.system-main'),
+});
+
+// Switch at runtime if needed:
+// infinity.setMode('frame');
+// infinity.setMode('canvas');
+```
+
+Any custom section container (e.g., notice cards or grouped divider grids) can opt into translucent monochrome frosting under `InfinitySpace-canvas` by adding the `data-infinity-surface` attribute (`.card`, `.sheet-panel`, `.auth-card`, `.system-header`, and `.top-header` are styled automatically).
+
+### Step 6: Compose `firestore.rules` for each app
 
 Keep the shared `/accounts/{username}` credential rules locked in `@spaced/core` and define only your app's subcollection rules in `firestore.extension.rules`:
 
@@ -186,7 +217,7 @@ npx spaced-compose-rules --ext ./firestore.extension.rules --out firestore.rules
 
 Add `"compose-rules": "spaced-compose-rules --ext ./firestore.extension.rules --out firestore.rules"` to your app's `package.json` scripts so rules stay in sync whenever you upgrade `@spaced/core`.
 
-### Step 6: Copy PWA templates into `public/`
+### Step 7: Copy PWA templates into `public/`
 
 Copy `manifest.template.json` and `sw.template.js` from `node_modules/@spaced/core/pwa/` into your app's `public/` directory and replace `{app}`, `{version}`, and `APPNAME`.
 
